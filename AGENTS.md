@@ -22,7 +22,7 @@ address or domain appears in the source.
 Python 3.12 · Django 5.2 LTS · Django REST Framework · SimpleJWT ·
 drf-spectacular · django-filter · PostgreSQL · Celery + Redis · flake8.
 
-Exact versions are pinned in `requirements.txt` in phase 1.
+Exact versions are pinned in `requirements.txt`.
 
 ## Read before implementing
 
@@ -71,13 +71,14 @@ no issue here.
 - Report unrelated breakage; do not fix it unasked.
 - Update the docs in the same PR as the behaviour they describe.
 
-## Commands (available from phase 1)
+## Commands
 
 ```bash
 source env/bin/activate
 python manage.py migrate
 python manage.py runserver
 python manage.py test
+python manage.py makemigrations --check --dry-run
 flake8
 ```
 

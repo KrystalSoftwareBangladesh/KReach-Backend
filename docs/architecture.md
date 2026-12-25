@@ -1,6 +1,7 @@
 # Architecture
 
-Planned design. Update it in the same PR as any change.
+Planned design; `config/`, `core/` and `account_api/` exist, the other apps
+arrive with their phases. Update it in the same PR as any change.
 
 ## Layout
 
@@ -35,6 +36,19 @@ Inside an app: `models/`, `serializers/`, `services/`, `views/v1/`, `urls/`,
 
 Short-lived access token kept in memory by the web app; refresh token in an
 `HttpOnly`, `Secure`, `SameSite` cookie. The web app and API share a site.
+
+| Endpoint (`/api/v1/auth/`) | Returns |
+|---|---|
+| `POST login/` `{email, password}` | `{access, user}`, sets the cookie |
+| `POST refresh/` (cookie) | `{access}`, replaces the cookie |
+| `POST logout/` (cookie) | 204, clears the cookie |
+| `GET me/` (access token) | `{id, email, name, is_superuser}` |
+
+A refresh token works once. When two requests use the same one, the second
+gets 401, so the web app must share a single refresh call, across tabs too.
+These endpoints refuse requests from origins outside `FRONTEND_ORIGINS`.
+`SameSite` requires both apps to use the same site: in development use
+`localhost` for both, not `127.0.0.1` for one.
 
 ## Sending pipeline
 
