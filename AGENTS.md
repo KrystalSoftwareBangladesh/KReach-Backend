@@ -28,6 +28,7 @@ Exact versions are pinned in `requirements.txt` in phase 1.
 
 - [docs/plan.md](docs/plan.md): phases and acceptance criteria
 - [docs/architecture.md](docs/architecture.md): layout, API, sending pipeline
+- [docs/design-patterns.md](docs/design-patterns.md): which pattern to use
 - [docs/domain-model.md](docs/domain-model.md): entities and relationships
 - [docs/business-rules.md](docs/business-rules.md): rules the code must keep
 
@@ -97,3 +98,4 @@ flake8
 | 2026-12-25 | One installation serves several brands of one business; each brand has its own contacts, templates, campaigns and sender settings. |
 | 2026-12-25 | Contacts are imported in the first version; a sync API for stores comes in a later phase. |
 | 2026-12-25 | Opt-out is per channel: unsubscribing from email does not block SMS. Staff can block both. |
+| 2026-12-25 | Code follows the patterns in docs/design-patterns.md. |

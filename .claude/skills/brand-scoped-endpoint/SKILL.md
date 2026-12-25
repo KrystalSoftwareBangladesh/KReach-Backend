@@ -5,7 +5,8 @@ description: Add or change an API endpoint for brand-owned data in KReach. Use f
 
 # Brand-scoped endpoint
 
-1. Read `docs/domain-model.md` and `docs/business-rules.md` for the resource.
+1. Read `docs/domain-model.md` and `docs/business-rules.md` for the resource,
+   and `docs/design-patterns.md` sections 1, 2 and 6.
 2. Model: brand foreign key; uniqueness constraints include the brand.
 3. Service: takes the brand explicitly; state changes are atomic.
 4. Serializer: related ids (lists, templates, senders) are limited to the same
