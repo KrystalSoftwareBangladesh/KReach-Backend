@@ -100,3 +100,4 @@ flake8
 | 2026-12-25 | Contacts are imported in the first version; a sync API for stores comes in a later phase. |
 | 2026-12-25 | Opt-out is per channel: unsubscribing from email does not block SMS. Staff can block both. |
 | 2026-12-25 | Code follows the patterns in docs/design-patterns.md. |
+| 2026-12-25 | A just-used refresh token is accepted again for 10 seconds, so a lost response does not sign the user out; signing out ends this allowance. |

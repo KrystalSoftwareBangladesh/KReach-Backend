@@ -44,8 +44,10 @@ Short-lived access token kept in memory by the web app; refresh token in an
 | `POST logout/` (cookie) | 204, clears the cookie |
 | `GET me/` (access token) | `{id, email, name, is_superuser}` |
 
-A refresh token works once. When two requests use the same one, the second
-gets 401, so the web app must share a single refresh call, across tabs too.
+A refresh token is replaced when used. For 10 seconds the old one is accepted
+again, in case the browser never received the new one; that revokes the unused
+successor. Signing out ends this allowance. The web app still shares a single
+refresh call, across tabs too.
 These endpoints refuse requests from origins outside `FRONTEND_ORIGINS`.
 `SameSite` requires both apps to use the same site: in development use
 `localhost` for both, not `127.0.0.1` for one.
