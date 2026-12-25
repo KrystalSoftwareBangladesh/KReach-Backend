@@ -5,7 +5,7 @@ Planned entities. All except `User` and `Brand` belong to exactly one brand.
 | Entity | Purpose | Key fields |
 |---|---|---|
 | `User` | Staff sign-in | email, name, is_superuser |
-| `Brand` | A business brand | name, slug, timezone, country |
+| `Brand` | A business brand | name, slug, timezone, country, accent_color |
 | `BrandMembership` | User access to a brand | user, brand, role |
 | `SenderAccount` | Provider settings | channel, provider, encrypted credentials, sender identity, rate limit |
 | `Contact` | A person to message | name, phone, email |
