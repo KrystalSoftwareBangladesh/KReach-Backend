@@ -1,0 +1,60 @@
+# Business rules
+
+## Brands and roles
+
+- A user sees only brands they belong to.
+- Viewer reads. Editor also manages contacts, lists, templates and drafts.
+  Sender also sends, schedules, cancels and test-sends. Admin also manages
+  members and sender settings. A superuser creates brands and users.
+
+## Addresses
+
+- Phone numbers are stored in international (E.164) form, using the brand's
+  country for local numbers.
+- Email addresses are compared case-insensitively.
+
+## Consent
+
+- Every import records, for each channel, who confirmed permission, when, and
+  the source. Without confirmation the import is refused.
+- Manual entry records the same.
+- A contact with no consent for a channel is not messaged on it.
+
+## Suppression
+
+- Per brand and per channel. Staff may block both at once.
+- Always wins over consent. Importing never removes it.
+- Checked when the audience is built and again just before each send.
+- An unsubscribe blocks only that channel for that brand. Removing such an
+  entry needs a brand admin and a reason.
+
+## Content
+
+- Placeholders: `{{first_name}}`, `{{full_name}}`, `{{brand}}`. An unknown
+  `{{name}}` is rejected. Single braces are ordinary text.
+- A missing name becomes "Customer".
+- Email HTML is sanitised when saved. Values filled into it are escaped.
+- The subject is a single line.
+- Every marketing email carries an unsubscribe link.
+
+## Campaigns
+
+- Status: `DRAFT` → `SCHEDULED` → `SENDING` → `COMPLETED`, or `CANCELLED`.
+- Only drafts and scheduled campaigns can be edited. Content and audience are
+  fixed when sending starts.
+- One message per address, even if a contact is in several lists.
+- Skipped recipients are recorded with a reason.
+- `COMPLETED` means every message has a final result, not that it was queued.
+- Cancel is allowed until completion. It stops messages not yet claimed; a
+  message already sending keeps its real result.
+- Times are entered and shown in the brand's timezone. A warning is returned
+  when the chosen time falls in quiet hours.
+- A scheduled campaign that fails to start does not block other campaigns.
+
+## Messages
+
+- Status: `WAITING` → `QUEUED` → `SENDING` → `SENT` or `FAILED`; or `SKIPPED`,
+  `CANCELLED`.
+- `SENT` means the provider accepted it, not that it was delivered.
+- Retry only when the provider certainly did not accept the message. A timeout
+  after sending, or an unclear gateway response, is not retried.
