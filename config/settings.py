@@ -128,6 +128,9 @@ CORS_ALLOW_CREDENTIALS = True
 CORS_URLS_REGEX = r"^/api/.*$"
 
 REFRESH_COOKIE_NAME = "kreach_refresh"
+# How long a just-used refresh token is accepted again, for a browser that
+# never received the new one.
+REFRESH_REUSE_SECONDS = 10
 REFRESH_COOKIE_PATH = "/api/v1/auth/"
 REFRESH_COOKIE_SECURE = not DEBUG
 SESSION_COOKIE_SECURE = not DEBUG
