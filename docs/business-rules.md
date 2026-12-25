@@ -7,6 +7,10 @@
   Sender also sends, schedules, cancels and test-sends. Admin also manages
   members and sender settings. A superuser creates brands and users.
 
+## Brand accent colour
+
+- Optional, stored as `#RRGGBB`; anything else is rejected.
+
 ## Addresses
 
 - Phone numbers are stored in international (E.164) form, using the brand's
@@ -55,8 +59,12 @@
 
 ## Messages
 
-- Status: `WAITING` → `QUEUED` → `SENDING` → `SENT` or `FAILED`; or `SKIPPED`,
-  `CANCELLED`.
+- Status: `WAITING` → `QUEUED` → `SENDING` → `SENT` or `FAILED`.
+- A safe retry returns `SENDING` → `QUEUED`, a limited number of times, then
+  `FAILED`.
+- Suppression found after the claim gives `SENDING` → `SKIPPED`.
+- `WAITING` and `QUEUED` may become `SKIPPED` or `CANCELLED`.
+- A retry is not made once the campaign is cancelled.
 - `SENT` means the provider accepted it, not that it was delivered.
 - Retry only when the provider certainly did not accept the message. A timeout
   after sending, or an unclear gateway response, is not retried.
