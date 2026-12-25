@@ -40,6 +40,8 @@
 ## Campaigns
 
 - Status: `DRAFT` → `SCHEDULED` → `SENDING` → `COMPLETED`, or `CANCELLED`.
+- Audience: all contacts of the brand, chosen lists, or chosen contacts.
+- Messages are released in batches, by default 100 every 60 seconds.
 - Only drafts and scheduled campaigns can be edited. Content and audience are
   fixed when sending starts.
 - One message per address, even if a contact is in several lists.
