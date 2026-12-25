@@ -1,9 +1,15 @@
+import threading
+import time
+from unittest import mock
+
 from django.core.cache import cache
-from django.test import override_settings
+from django.db import connections
+from django.test import TransactionTestCase, override_settings
 
 from rest_framework.test import APITestCase
 
 from account_api.models import User
+from account_api.services import auth as auth_service
 
 PASSWORD = "a-long-test-passphrase"
 COOKIE = "kreach_refresh"
@@ -58,15 +64,67 @@ class AuthTests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(set(response.data["errors"]), {"email", "password"})
 
-    def test_refresh_rotates_and_old_token_stops_working(self):
+    def refresh_with(self, token):
+        self.client.cookies[COOKIE] = token
+        return self.client.post(REFRESH).status_code
+
+    def rotate_once(self):
+        """Sign in and refresh; return (old token, new token)."""
         self.sign_in()
-        first = self.token()
+        old = self.token()
         response = self.client.post(REFRESH)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(set(response.data), {"access"})
-        self.assertNotEqual(self.token(), first)
-        self.client.cookies[COOKIE] = first
-        self.assertEqual(self.client.post(REFRESH).status_code, 401)
+        self.assertNotEqual(self.token(), old)
+        return old, self.token()
+
+    @override_settings(REFRESH_REUSE_SECONDS=0)
+    def test_refresh_token_stops_working_once_used(self):
+        old, _ = self.rotate_once()
+        self.assertEqual(self.refresh_with(old), 401)
+
+    def test_old_token_works_again_briefly_if_the_new_one_was_lost(self):
+        old, lost = self.rotate_once()
+        self.assertEqual(self.refresh_with(old), 200)
+        replacement = self.token()
+        self.assertEqual(self.refresh_with(lost), 401)
+        self.assertEqual(self.refresh_with(replacement), 200)
+
+    def test_allowance_ends_after_its_window(self):
+        old, _ = self.rotate_once()
+        later = time.time() + 11
+        with mock.patch(
+                "account_api.services.auth.time.time", return_value=later):
+            self.assertEqual(self.refresh_with(old), 401)
+
+    def test_reuse_does_not_extend_the_window(self):
+        old, _ = self.rotate_once()
+        start = time.time()
+        with mock.patch(
+                "account_api.services.auth.time.time",
+                return_value=start + 8):
+            self.assertEqual(self.refresh_with(old), 200)
+        with mock.patch(
+                "account_api.services.auth.time.time",
+                return_value=start + 12):
+            self.assertEqual(self.refresh_with(old), 401)
+
+    def test_old_token_refused_once_the_new_one_has_been_used(self):
+        old, _ = self.rotate_once()
+        self.assertEqual(self.client.post(REFRESH).status_code, 200)
+        self.assertEqual(self.refresh_with(old), 401)
+
+    def test_signing_out_ends_the_allowance(self):
+        old, _ = self.rotate_once()
+        self.client.post(LOGOUT)
+        self.assertEqual(self.refresh_with(old), 401)
+
+    def test_signing_out_with_the_old_token_ends_the_new_one(self):
+        old, new = self.rotate_once()
+        self.client.cookies[COOKIE] = old
+        self.client.post(LOGOUT)
+        self.assertEqual(self.refresh_with(new), 401)
+        self.assertEqual(self.refresh_with(old), 401)
 
     def test_refresh_without_or_with_bad_cookie(self):
         self.assertEqual(self.client.post(REFRESH).status_code, 401)
@@ -129,3 +187,34 @@ class AuthTests(APITestCase):
                 password="nope", HTTP_X_FORWARDED_FOR=f"10.0.0.{number}")
         self.assertEqual(
             self.sign_in(HTTP_X_FORWARDED_FOR="10.0.1.1").status_code, 429)
+
+
+class ConcurrentRefreshTests(TransactionTestCase):
+    def test_two_requests_with_one_token_leave_one_live_session(self):
+        cache.clear()
+        user = User.objects.create_user("staff@example.test", PASSWORD)
+        _, token = auth_service.sign_in(
+            request=None, email=user.email, password=PASSWORD)
+        results = []
+
+        def use():
+            try:
+                results.append(str(auth_service.rotate(str(token))[1]))
+            finally:
+                connections.close_all()
+
+        threads = [threading.Thread(target=use) for _ in range(2)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+
+        self.assertEqual(len(results), 2)
+        working = 0
+        for result in results:
+            try:
+                auth_service.rotate(result)
+                working += 1
+            except auth_service.AuthenticationFailed:
+                pass
+        self.assertEqual(working, 1)
