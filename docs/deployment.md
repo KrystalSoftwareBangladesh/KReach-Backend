@@ -60,4 +60,9 @@ Then restart the web server and the Celery worker.
 ## Processes
 
 - Web: the WSGI application is `KReachBackend.wsgi` (served by gunicorn).
-- Worker: `celery -A KReachBackend worker -Q kreach-default -l info`
+- Worker:
+  `celery -A KReachBackend worker -Q kreach-default,kreach-sms -l info`
+- Scheduler (exactly one): `celery -A KReachBackend beat -l info`
+
+Nothing is sent without both. Songbird senders also need
+`SONGBIRD_SMS_BASE_URL` in `.env`.
