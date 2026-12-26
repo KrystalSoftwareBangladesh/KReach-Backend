@@ -70,6 +70,9 @@
 - A missing name becomes "Customer".
 - Email HTML is sanitised when saved. Values filled into it are escaped.
 - The subject is a single line.
+- Styles that could load or run something are refused. Placeholders cannot be
+  used in links or styles.
+- An SMS has at most 1,600 characters.
 - Every marketing email carries an unsubscribe link.
 
 ## Campaigns
