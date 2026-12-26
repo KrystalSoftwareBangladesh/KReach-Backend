@@ -61,6 +61,8 @@ INSTALLED_APPS = [
     "account_api",
     "brand_api",
     "contact_api",
+    "template_api",
+    "message_api",
 ]
 
 MIDDLEWARE = [
@@ -116,6 +118,22 @@ else:
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", "redis://127.0.0.1:6379/10")
 CELERY_TASK_DEFAULT_QUEUE = "kreach-default"
 CELERY_TASK_IGNORE_RESULT = True
+# Fail fast when the broker is down; the recovery job queues again later.
+CELERY_BROKER_CONNECTION_TIMEOUT = 3
+CELERY_BEAT_SCHEDULE = {
+    "recover-messages": {
+        "task": "message_api.recover_messages", "schedule": 60.0},
+}
+if TESTING:
+    # Tests never reach a real broker, where a worker might act on them.
+    CELERY_BROKER_URL = "memory://"
+
+# The SMS gateway's address is the server's choice, never a brand's.
+SONGBIRD_SMS_BASE_URL = env("SONGBIRD_SMS_BASE_URL", "")
+SMS_TIMEOUT = int(env("SMS_TIMEOUT", "30"))
+# Local hours when a send is warned about: from, until.
+QUIET_HOURS = (int(env("QUIET_HOURS_START", "21")),
+               int(env("QUIET_HOURS_END", "9")))
 
 AUTH_USER_MODEL = "account_api.User"
 AUTH_PASSWORD_VALIDATORS = [
