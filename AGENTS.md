@@ -29,6 +29,7 @@ Exact versions are pinned in `requirements.txt`.
 - [docs/plan.md](docs/plan.md): phases and acceptance criteria
 - [docs/architecture.md](docs/architecture.md): layout, API, sending pipeline
 - [docs/design-patterns.md](docs/design-patterns.md): which pattern to use
+- [docs/deployment.md](docs/deployment.md): what a live server needs
 - [docs/domain-model.md](docs/domain-model.md): entities and relationships
 - [docs/business-rules.md](docs/business-rules.md): rules the code must keep
 
@@ -89,6 +90,7 @@ flake8
 - [ ] `flake8` and tests pass
 - [ ] Migrations reviewed
 - [ ] Docs updated
+- [ ] `docs/deployment.md` updated if a server needs anything new
 - [ ] Issue, step-by-step commits and PR into `dev`
 
 ## Decisions log

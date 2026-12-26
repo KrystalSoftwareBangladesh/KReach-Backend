@@ -1,0 +1,53 @@
+# Deployment
+
+What a live server needs. This is not yet a full guide; that is phase 9 of
+[plan.md](plan.md). Update this file in the same PR as any change that affects
+a server.
+
+## Database
+
+Create a user **without** `CREATEDB` and without superuser rights, and a
+database it owns:
+
+```bash
+sudo -u postgres createuser --pwprompt <app_user>
+sudo -u postgres createdb --owner <app_user> <database_name>
+```
+
+That is enough to run the app and its migrations. Tests run in CI, never on
+the live server.
+
+## Environment (`.env`)
+
+| Setting | On a live server |
+|---|---|
+| `SECRET_KEY` | A new long random value, not copied from a developer machine |
+| `DEBUG` | `false` (also hides the API docs) |
+| `ALLOWED_HOSTS` | The API's host name |
+| `FRONTEND_ORIGINS` | The web app's address, with `https://` |
+| `DB_*` | The database and user above |
+| `TRUSTED_PROXY_COUNT` | Number of reverse proxies in front of the app |
+| `REDIS_CACHE_URL`, `CELERY_BROKER_URL` | Redis numbers nothing else uses |
+
+Restrict the file to the user running the app: `chmod 600 .env`.
+
+## HTTPS and addresses
+
+With `DEBUG=false` cookies are sent over HTTPS only. The web app and API must
+be on the same site (for example two subdomains of one domain), or sign-in
+will not survive a reload.
+
+## Each release
+
+```bash
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py collectstatic --noinput
+```
+
+Then restart the web server and the Celery worker.
+
+## Processes
+
+- Web: the WSGI application is `KReachBackend.wsgi` (served by gunicorn).
+- Worker: `celery -A KReachBackend worker -Q kreach-default -l info`
