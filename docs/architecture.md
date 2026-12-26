@@ -1,13 +1,14 @@
 # Architecture
 
-Planned design; `config/`, `core/` and `account_api/` exist, the other apps
+Planned design; `KReachBackend/` and `account_api/` exist, the other apps
 arrive with their phases. Update it in the same PR as any change.
 
 ## Layout
 
 ```text
-config/          # settings, urls, celery
-core/            # base models, pagination, permissions, encryption
+KReachBackend/   # project: settings, urls, all_urls, celery, health
+  core/          # base models, pagination, permissions, encryption
+  tests/         # project-level tests
 account_api/     # users, authentication
 brand_api/       # brands, memberships, sender settings
 contact_api/     # contacts, lists, imports, consent, suppression
@@ -26,7 +27,8 @@ Inside an app: `models/`, `serializers/`, `services/`, `views/v1/`, `urls/`,
 
 ## API
 
-- Base path `/api/v1/`.
+- Base path `/api/v1/`. Each app's routes are added in
+  `KReachBackend/all_urls.py`.
 - Brand-owned resources: `/api/v1/brands/{brand_id}/...`.
 - A non-member receives 404, not 403, so brand ids are not confirmed.
 - Lists are paginated. Errors use one shape:

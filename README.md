@@ -54,7 +54,7 @@ If port 8000 is taken, pass another one: `python manage.py runserver 8100`.
 No tasks exist yet. From phase 5:
 
 ```bash
-celery -A config worker -l info -Q kreach-default
+celery -A KReachBackend worker -l info -Q kreach-default
 ```
 
 ## Checks
