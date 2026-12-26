@@ -36,11 +36,14 @@ def public_address(host, port):
 
 
 class _Pinned:
-    """Connect to the checked IP; `_host` stays the name for TLS."""
+    """Connect to the checked IP, but verify TLS against the host name."""
 
-    def __init__(self, ip, **kwargs):
+    def __init__(self, ip, host, **kwargs):
         self.ip = ip
         super().__init__(**kwargs)
+        # smtplib sets this only when the host is given to the constructor,
+        # which would connect before the address could be pinned.
+        self._host = host
 
     def _get_socket(self, host, port, timeout):
         return super()._get_socket(self.ip, port, timeout)
@@ -64,9 +67,9 @@ class SmtpProvider(Provider):
         context = ssl.create_default_context()
         if config["security"] == "ssl":
             server = _SmtpSsl(
-                ip, context=context, timeout=settings.SMTP_TIMEOUT)
+                ip, host, context=context, timeout=settings.SMTP_TIMEOUT)
         else:
-            server = _Smtp(ip, timeout=settings.SMTP_TIMEOUT)
+            server = _Smtp(ip, host, timeout=settings.SMTP_TIMEOUT)
         code, _ = server.connect(host, port)
         if code != 220:
             raise smtplib.SMTPConnectError(code, "Refused")
