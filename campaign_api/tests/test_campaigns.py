@@ -73,6 +73,15 @@ class LifecycleTests(CampaignTestCase):
         self.assertEqual(campaign.status, "completed")
         self.assertEqual(self.statuses(), ["sent"] * 3)
 
+    def test_completes_without_waiting_for_the_next_batch(self):
+        campaign = self.draft()
+        self.send(campaign)
+        self.tick()
+        self.work()
+        self.tick()
+        campaign.refresh_from_db()
+        self.assertEqual(campaign.status, "completed")
+
     def test_skips_are_recorded_with_a_reason(self):
         Suppression.objects.create(
             brand=self.brand, channel="sms", address=self.people[0].phone)
