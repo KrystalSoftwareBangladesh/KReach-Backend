@@ -10,8 +10,8 @@ class HealthTests(TestCase):
         self.assertEqual(response.json(), {"status": "ok"})
 
     def test_database_down(self):
-        with mock.patch(
-                "KReachBackend.health.connection.cursor", side_effect=OSError), \
+        target = "KReachBackend.health.connection.cursor"
+        with mock.patch(target, side_effect=OSError), \
                 self.assertLogs("KReachBackend.health", "ERROR"):
             response = self.client.get("/health/")
         self.assertEqual(response.status_code, 503)
