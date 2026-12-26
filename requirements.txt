@@ -9,12 +9,14 @@ click-didyoumean==0.3.1
 click-plugins==1.1.1.2
 click-repl==0.4.1
 cryptography==51.0.1
+defusedxml==0.7.1
 Django==5.2.20
 django-cors-headers==4.9.0
 django-filter==26.2
 djangorestframework==3.18.3
 djangorestframework_simplejwt==5.5.1
 drf-spectacular==0.30.0
+et_xmlfile==2.0.0
 flake8==7.5.0
 gunicorn==27.0.1
 inflection==0.6.1
@@ -22,7 +24,9 @@ jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
 kombu==5.7.0
 mccabe==0.7.0
+openpyxl==3.1.5
 packaging==26.4
+phonenumbers==9.0.46
 prompt_toolkit==3.0.53
 psycopg==3.3.11
 psycopg-binary==3.3.11
