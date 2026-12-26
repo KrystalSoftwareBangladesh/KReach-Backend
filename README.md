@@ -56,10 +56,12 @@ If port 8000 is taken, pass another one: `python manage.py runserver 8100`.
 
 ## Celery
 
-No tasks exist yet. From phase 5:
+Nothing is sent without a worker and the scheduler, each in its own
+terminal:
 
 ```bash
-celery -A KReachBackend worker -l info -Q kreach-default
+celery -A KReachBackend worker -l info -Q kreach-default,kreach-send
+celery -A KReachBackend beat -l info
 ```
 
 ## Checks

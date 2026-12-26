@@ -61,6 +61,9 @@ INSTALLED_APPS = [
     "account_api",
     "brand_api",
     "contact_api",
+    "template_api",
+    "message_api",
+    "campaign_api",
 ]
 
 MIDDLEWARE = [
@@ -116,6 +119,31 @@ else:
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", "redis://127.0.0.1:6379/10")
 CELERY_TASK_DEFAULT_QUEUE = "kreach-default"
 CELERY_TASK_IGNORE_RESULT = True
+# Fail fast when the broker is down; the recovery job queues again later.
+CELERY_BROKER_CONNECTION_TIMEOUT = 3
+CELERY_BEAT_SCHEDULE = {
+    "recover-messages": {
+        "task": "message_api.recover_messages", "schedule": 60.0},
+    "dispatch-campaigns": {
+        "task": "campaign_api.dispatch_campaigns", "schedule": 10.0},
+}
+if TESTING:
+    # Tests never reach a real broker, where a worker might act on them.
+    CELERY_BROKER_URL = "memory://"
+
+# The SMS gateway's address is the server's choice, never a brand's.
+SONGBIRD_SMS_BASE_URL = env("SONGBIRD_SMS_BASE_URL", "")
+SMS_TIMEOUT = int(env("SMS_TIMEOUT", "30"))
+# Addresses recipients can reach, for unsubscribe links. Email is not sent
+# until both are set.
+PUBLIC_WEB_URL = env("PUBLIC_WEB_URL", "").rstrip("/")
+PUBLIC_API_URL = env("PUBLIC_API_URL", "").rstrip("/")
+SMTP_TIMEOUT = int(env("SMTP_TIMEOUT", "20"))
+# true only on a developer machine testing against a local mail server.
+ALLOW_PRIVATE_SMTP = env("ALLOW_PRIVATE_SMTP", "false").lower() == "true"
+# Local hours when a send is warned about: from, until.
+QUIET_HOURS = (int(env("QUIET_HOURS_START", "21")),
+               int(env("QUIET_HOURS_END", "9")))
 
 AUTH_USER_MODEL = "account_api.User"
 AUTH_PASSWORD_VALIDATORS = [
@@ -177,6 +205,8 @@ SIMPLE_JWT = {
 
 SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
+        "MessageStatusEnum": "message_api.models.Message.Status",
+        "CampaignStatusEnum": "campaign_api.models.Campaign.Status",
         "ChannelEnum": "brand_api.models.Channel",
         "ContactStatusEnum": "contact_api.services.status.STATUSES",
     },
