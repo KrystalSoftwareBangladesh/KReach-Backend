@@ -141,6 +141,7 @@ class SmtpTests(SendingTestCase):
                 self.send(connect=error)
             self.assertEqual(caught.exception.retry_safe, retry_safe, error)
 
+    @override_settings(ALLOW_PRIVATE_SMTP=False)
     def test_private_servers_are_refused(self):
         for host in ("127.0.0.1", "10.0.0.5", "169.254.169.254", "::1"):
             with self.assertRaises(SendError, msg=host):
