@@ -9,7 +9,12 @@ Python 3.12, PostgreSQL 16 or newer, Redis 7.
 
 ## Setup
 
-1. Create a database role and database:
+1. Create a database role and database.
+
+   `--createdb` is for a **developer machine only**: the tests create and drop
+   a temporary database. Never give it to the user on a live server (see
+   [docs/deployment.md](docs/deployment.md)). For a user that already exists:
+   `sudo -u postgres psql -c "ALTER ROLE <user> CREATEDB;"`
 
    ```bash
    sudo -u postgres createuser --pwprompt --createdb kreach
