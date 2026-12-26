@@ -192,7 +192,6 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "KReachBackend.core.exceptions.exception_handler",
     "DEFAULT_THROTTLE_RATES": {
         "login": env("LOGIN_THROTTLE_RATE", "10/min"),
-        "unsubscribe": "60/min",
     },
     "NUM_PROXIES": int(env("TRUSTED_PROXY_COUNT", "0")),
 }

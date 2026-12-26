@@ -3,7 +3,6 @@ from rest_framework import serializers
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from message_api.services import unsubscribe
@@ -24,8 +23,8 @@ class UnsubscribeView(APIView):
 
     authentication_classes = []
     permission_classes = [AllowAny]
-    throttle_classes = [ScopedRateThrottle]
-    throttle_scope = "unsubscribe"
+    # Not rate limited: mail providers send one-click requests from shared
+    # addresses, and the random token cannot be guessed.
 
     def _message(self, token):
         message = unsubscribe.find(token)
