@@ -134,6 +134,13 @@ if TESTING:
 # The SMS gateway's address is the server's choice, never a brand's.
 SONGBIRD_SMS_BASE_URL = env("SONGBIRD_SMS_BASE_URL", "")
 SMS_TIMEOUT = int(env("SMS_TIMEOUT", "30"))
+# Addresses recipients can reach, for unsubscribe links. Email is not sent
+# until both are set.
+PUBLIC_WEB_URL = env("PUBLIC_WEB_URL", "").rstrip("/")
+PUBLIC_API_URL = env("PUBLIC_API_URL", "").rstrip("/")
+SMTP_TIMEOUT = int(env("SMTP_TIMEOUT", "20"))
+# true only on a developer machine testing against a local mail server.
+ALLOW_PRIVATE_SMTP = env("ALLOW_PRIVATE_SMTP", "false").lower() == "true"
 # Local hours when a send is warned about: from, until.
 QUIET_HOURS = (int(env("QUIET_HOURS_START", "21")),
                int(env("QUIET_HOURS_END", "9")))
@@ -185,6 +192,7 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "KReachBackend.core.exceptions.exception_handler",
     "DEFAULT_THROTTLE_RATES": {
         "login": env("LOGIN_THROTTLE_RATE", "10/min"),
+        "unsubscribe": "60/min",
     },
     "NUM_PROXIES": int(env("TRUSTED_PROXY_COUNT", "0")),
 }

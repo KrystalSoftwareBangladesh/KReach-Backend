@@ -12,10 +12,12 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
+from brand_api.models import Channel
 from contact_api.models import Consent, Suppression
 from message_api.models import Message
 from message_api.providers import get_provider, SendError
 from message_api.services.rendering import outgoing
+from message_api.services.unsubscribe import missing_urls, with_unsubscribe
 
 logger = logging.getLogger(__name__)
 Status = Message.Status
@@ -106,6 +108,12 @@ def process(message_id):
             return
         provider = get_provider(message.sender)
         content = outgoing(message)
+        if message.channel == Channel.EMAIL:
+            if missing_urls():
+                _finish(message_id, status=Status.FAILED,
+                        error="The server's public addresses are not set.")
+                return
+            content = with_unsubscribe(message, content)
     except Exception:
         logger.exception("Could not prepare message %s", message_id)
         _finish(message_id, status=Status.FAILED,

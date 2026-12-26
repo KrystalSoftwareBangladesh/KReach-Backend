@@ -1,11 +1,14 @@
 from brand_api.models import Channel
 from message_api.providers.base import Outgoing, Provider, SendError
 from message_api.providers.console import ConsoleProvider
+from message_api.providers.smtp import SmtpProvider
 from message_api.providers.songbird import SongbirdProvider
 
 PROVIDERS = {
     (Channel.SMS, "console"): ConsoleProvider,
     (Channel.SMS, "songbird"): SongbirdProvider,
+    (Channel.EMAIL, "console"): ConsoleProvider,
+    (Channel.EMAIL, "smtp"): SmtpProvider,
 }
 
 
