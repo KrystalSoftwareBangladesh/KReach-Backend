@@ -22,6 +22,9 @@ class Message(TimeStampedModel, UserStampedModel):
     brand = models.ForeignKey(
         "brand_api.Brand", on_delete=models.PROTECT, related_name="messages")
     channel = models.CharField(max_length=10, choices=Channel.choices)
+    campaign = models.ForeignKey(
+        "campaign_api.Campaign", on_delete=models.PROTECT, null=True,
+        blank=True, related_name="messages")
     sender = models.ForeignKey(
         "brand_api.SenderAccount", on_delete=models.PROTECT,
         related_name="messages")
@@ -54,6 +57,15 @@ class Message(TimeStampedModel, UserStampedModel):
             models.Index(fields=["brand", "channel", "status"]),
             models.Index(fields=["status", "queued_at"]),
             models.Index(fields=["brand", "created_at"]),
+            models.Index(fields=["campaign", "status"]),
+        ]
+        constraints = [
+            # Skipped recipients without an address all have it blank.
+            models.UniqueConstraint(
+                fields=["campaign", "address"],
+                condition=models.Q(campaign__isnull=False)
+                & ~models.Q(address=""),
+                name="message_campaign_address_uniq"),
         ]
 
     def __str__(self):

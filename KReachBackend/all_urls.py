@@ -7,4 +7,5 @@ urlpatterns = [
     path("", include("contact_api.urls")),
     path("", include("template_api.urls")),
     path("", include("message_api.urls")),
+    path("", include("campaign_api.urls")),
 ]
