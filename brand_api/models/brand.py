@@ -1,3 +1,5 @@
+from zoneinfo import ZoneInfo
+
 from django.core.validators import RegexValidator
 from django.db import models
 from django.utils.text import slugify
@@ -30,6 +32,10 @@ class Brand(TimeStampedModel, UserStampedModel, SoftDeleteModel):
 
     def __str__(self):
         return self.name
+
+    @property
+    def zone(self):
+        return ZoneInfo(self.timezone)
 
     def save(self, *args, **kwargs):
         if not self.slug:
