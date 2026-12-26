@@ -1,7 +1,7 @@
 # Architecture
 
-Planned design; `KReachBackend/`, `account_api/` and `brand_api/` exist, the
-other apps arrive with their phases. Update it in the same PR as any change.
+Planned design; `KReachBackend/`, `account_api/`, `brand_api/` and
+`contact_api/` exist, the other apps arrive with their phases. Update it in the same PR as any change.
 
 ## Layout
 
@@ -24,6 +24,9 @@ in duplicated apps.
 Inside an app: `models/`, `serializers/`, `services/`, `views/v1/`, `urls/`,
 `tests/`. Views stay thin; state changes live in services inside
 `transaction.atomic`.
+
+Phone numbers and email addresses are normalised only in
+`KReachBackend/core/addresses.py`.
 
 ## API
 

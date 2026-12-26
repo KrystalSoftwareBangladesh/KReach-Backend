@@ -110,7 +110,6 @@ link and open tracking, more providers.
 
 | Question | Working assumption | Needed by |
 |---|---|---|
-| Does unsubscribing from one brand affect others? | No | 3 |
 | Public SMS opt-out in the first version? | No; staff add numbers | 5 |
 | Which domain hosts the unsubscribe page? | The KReach web app | 7 |
 | Hosting | One Linux server | 9 |

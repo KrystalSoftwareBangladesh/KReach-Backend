@@ -42,6 +42,11 @@ With `DEBUG=false` cookies are sent over HTTPS only. The web app and API must
 be on the same site (for example two subdomains of one domain), or sign-in
 will not survive a reload.
 
+## Uploads
+
+Contact imports accept files up to 5 MB. A reverse proxy must allow a request
+body of at least 6 MB (nginx: `client_max_body_size 6m;`).
+
 ## Each release
 
 ```bash
