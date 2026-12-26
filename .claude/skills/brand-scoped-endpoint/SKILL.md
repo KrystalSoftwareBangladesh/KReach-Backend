@@ -11,7 +11,8 @@ description: Add or change an API endpoint for brand-owned data in KReach. Use f
 3. Service: takes the brand explicitly; state changes are atomic.
 4. Serializer: related ids (lists, templates, senders) are limited to the same
    brand. Credential fields are write-only.
-5. View: use the shared brand-scoped base class from `core/`; never query the
+5. View: use the shared brand-scoped base class from
+   `KReachBackend/core/`; never query the
    model without the brand. State the role needed for each action.
 6. Route under `/api/v1/brands/{brand_id}/` and tag the OpenAPI schema.
 7. Tests, all required:
