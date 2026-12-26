@@ -30,7 +30,9 @@ def normalize_phone(raw, region, *, add_leading_zero=False):
     digits = re.sub(r"\D", "", text)
     added = False
     prefix = phonenumbers.ndd_prefix_for_region(region, True)
-    if not text.startswith("+") and prefix and not digits.startswith(prefix):
+    # Only a leading 0 is part of how a local number is written; the "1" of
+    # North American numbers is optional.
+    if not text.startswith("+") and prefix == "0" and digits[:1] != "0":
         code = str(phonenumbers.country_code_for_region(region))
         if digits.startswith(code) and _valid(f"+{digits}", region):
             text = f"+{digits}"

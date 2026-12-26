@@ -66,7 +66,7 @@ class SuppressionViewSet(
                     for line, cells in rows]
         return Response(service.add_entries(
             brand=self.brand, rows=rows, note=data["note"],
-            by=request.user))
+            by=request.user, add_leading_zero=data["add_leading_zero"]))
 
     @extend_schema(
         request=SuppressionRemoveSerializer, responses=SuppressionSerializer)

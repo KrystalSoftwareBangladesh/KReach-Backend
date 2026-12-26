@@ -18,6 +18,7 @@ class SuppressionAddSerializer(serializers.Serializer):
 
     addresses = serializers.CharField(required=False)
     file = serializers.FileField(required=False)
+    add_leading_zero = serializers.BooleanField(default=False)
     note = serializers.CharField(
         max_length=200, required=False, allow_blank=True, default="")
 

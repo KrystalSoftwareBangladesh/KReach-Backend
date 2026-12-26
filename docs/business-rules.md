@@ -58,7 +58,9 @@
 - Checked when the audience is built and again just before each send.
 - An unsubscribe blocks only that channel for that brand. Other brands are not
   affected.
-- Editors add entries, one or many at once. Removing any entry needs a brand
+- Editors add entries, one or many at once. A file with a header row is read
+  from its phone and email columns only; anything else that looks like an
+  address and is not valid is reported. Removing any entry needs a brand
   admin and a reason; the removed entry stays as history.
 
 ## Content

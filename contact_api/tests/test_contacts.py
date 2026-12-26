@@ -32,6 +32,10 @@ class PhoneTests(SimpleTestCase):
             normalize_phone("1812345678", "BD", add_leading_zero=True),
             (PHONE, True))
 
+    def test_north_american_numbers_need_no_leading_one(self):
+        self.assertEqual(
+            normalize_phone("2015550123", "US")[0], "+12015550123")
+
     def test_junk_is_refused(self):
         for raw in ("8.80181E+12", "0181234", "01812345678 ext 2", "call me"):
             with self.assertRaises(ValueError, msg=raw):
@@ -295,6 +299,41 @@ class SuppressionTests(ContactTestCase):
         response = self.client.post(
             self.url("suppressions/"), {"file": upload}, format="multipart")
         self.assertEqual(response.data["added"], 2, response.data)
+
+
+class SuppressionFileTests(ContactTestCase):
+    def upload(self, content, name, **extra):
+        content.name = name
+        self.act_as("editor")
+        return self.client.post(
+            self.url("suppressions/"), {"file": content, **extra},
+            format="multipart").data
+
+    def test_names_are_not_reported_as_bad_numbers(self):
+        for text in (
+                f"name,phone\nRina,{PHONE}\nKarim,12\n",
+                f"Rina,{PHONE}\nKarim,12\n"):
+            Suppression.objects.all().delete()
+            result = self.upload(io.BytesIO(text.encode()), "out.csv")
+            self.assertEqual(
+                (result["added"], result["invalid_count"]), (1, 1), text)
+            self.assertEqual(
+                result["invalid"][0]["line"], text.count("\n"))
+
+    def test_a_row_with_no_address_is_reported(self):
+        result = self.upload(
+            io.BytesIO(f"{PHONE}\nRina\n".encode()), "out.csv")
+        self.assertEqual((result["added"], result["invalid_count"]), (1, 1))
+
+    def test_lost_zero_in_a_workbook(self):
+        book = Workbook()
+        book.active.append(["phone"])
+        book.active.append([1812345678])
+        content = io.BytesIO()
+        book.save(content)
+        content.seek(0)
+        result = self.upload(content, "out.xlsx", add_leading_zero="true")
+        self.assertEqual(result["added"], 1, result)
 
 
 class ConcurrentImportTests(TransactionTestCase):

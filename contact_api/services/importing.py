@@ -42,7 +42,7 @@ class Person:
     consents: list = field(default_factory=list)
 
 
-def _columns(rows):
+def find_columns(rows):
     """Column numbers from the header row, or None when there is none."""
     cells = [cell.lower() for cell in rows[0][1]]
     columns = {
@@ -75,7 +75,7 @@ def _values(cells, columns):
 
 
 def _parse(rows, region, add_leading_zero):
-    columns = _columns(rows)
+    columns = find_columns(rows)
     people, errors, seen = [], [], set()
     for line, cells in rows[1 if columns else 0:]:
         values = _values(cells, columns)
