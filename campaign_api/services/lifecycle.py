@@ -98,6 +98,17 @@ def _start(campaign, now):
     campaign.next_batch_at = now
 
 
+OPEN = (
+    Message.Status.WAITING, Message.Status.QUEUED, Message.Status.SENDING)
+
+
+def _complete_if_done(campaign, now):
+    if not campaign.messages.filter(status__in=OPEN).exists():
+        campaign.status = Status.COMPLETED
+        campaign.completed_at = now
+        campaign.next_batch_at = None
+
+
 def _release(campaign, now):
     """Queue the next batch, once the last one has left the queue."""
     Messages = Message.Status
@@ -113,10 +124,6 @@ def _release(campaign, now):
             status=Messages.QUEUED, queued_at=now, updated_at=now)
         campaign.released_at = now
         sending.queue_on_commit(ids)
-    elif not messages.filter(status=Messages.SENDING).exists():
-        campaign.status = Status.COMPLETED
-        campaign.completed_at = now
-        campaign.next_batch_at = None
 
 
 def _advance(campaign_id):
@@ -135,6 +142,8 @@ def _advance(campaign_id):
         if (campaign.status == Status.SENDING
                 and campaign.next_batch_at <= now):
             _release(campaign, now)
+        if campaign.status == Status.SENDING:
+            _complete_if_done(campaign, now)
         campaign.save()
 
 
@@ -147,6 +156,10 @@ def dispatch():
     due += Campaign.objects.filter(
         status=Status.SENDING, next_batch_at__lte=now,
     ).values_list("pk", flat=True)
+    # The last message is done: no need to wait for the next batch.
+    due += Campaign.objects.filter(
+        status=Status.SENDING, next_batch_at__gt=now,
+    ).exclude(messages__status__in=OPEN).values_list("pk", flat=True)
     for campaign_id in due:
         try:
             _advance(campaign_id)
