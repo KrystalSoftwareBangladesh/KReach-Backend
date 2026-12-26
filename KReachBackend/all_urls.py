@@ -5,4 +5,5 @@ urlpatterns = [
     path("auth/", include("account_api.urls")),
     path("", include("brand_api.urls")),
     path("", include("contact_api.urls")),
+    path("", include("template_api.urls")),
 ]
