@@ -29,7 +29,8 @@
 ## Addresses
 
 - Phone numbers are stored in international (E.164) form, using the brand's
-  country for local numbers.
+  country for local numbers. A local number missing its leading zero is refused
+  unless the importer asks for it to be added.
 - Email addresses are compared case-insensitively.
 
 ## Consent
@@ -38,14 +39,29 @@
   the source. Without confirmation the import is refused.
 - Manual entry records the same.
 - A contact with no consent for a channel is not messaged on it.
+- Consent belongs to the address. A changed number or email needs it again.
+
+## Import
+
+- CSV, XLSX (first sheet) or pasted text: at most 20,000 rows and 5 MB.
+- Columns are read from a header row (`name`, `phone`, `email`); without one,
+  each value is recognised by its shape.
+- Preview saves nothing and reports the same counts as the import.
+- An existing contact only has blank fields filled. Nothing is overwritten.
+- A row is skipped with a reason if an address is invalid, repeats an earlier
+  row, or its number and email belong to different contacts.
 
 ## Suppression
 
 - Per brand and per channel. Staff may block both at once.
 - Always wins over consent. Importing never removes it.
 - Checked when the audience is built and again just before each send.
-- An unsubscribe blocks only that channel for that brand. Removing such an
-  entry needs a brand admin and a reason.
+- An unsubscribe blocks only that channel for that brand. Other brands are not
+  affected.
+- Editors add entries, one or many at once. A file with a header row is read
+  from its phone and email columns only; anything else that looks like an
+  address and is not valid is reported. Removing any entry needs a brand
+  admin and a reason; the removed entry stays as history.
 
 ## Content
 

@@ -2,6 +2,7 @@ from django.core.validators import RegexValidator
 from django.db import models
 from django.utils.text import slugify
 
+from KReachBackend.core.addresses import validate_region
 from KReachBackend.core.models import (
     SoftDeleteModel,
     TimeStampedModel,
@@ -16,8 +17,7 @@ class Brand(TimeStampedModel, UserStampedModel, SoftDeleteModel):
     country = models.CharField(
         max_length=2, default="BD",
         help_text="Used to read local phone numbers.",
-        validators=[RegexValidator(
-            r"^[A-Z]{2}$", "Use a two letter country code.")])
+        validators=[validate_region])
     accent_color = models.CharField(
         max_length=7, blank=True,
         validators=[RegexValidator(

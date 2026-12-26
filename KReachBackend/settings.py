@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "account_api",
     "brand_api",
+    "contact_api",
 ]
 
 MIDDLEWARE = [
@@ -175,6 +176,10 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
+    "ENUM_NAME_OVERRIDES": {
+        "ChannelEnum": "brand_api.models.Channel",
+        "ContactStatusEnum": "contact_api.services.status.STATUSES",
+    },
     "TITLE": "KReach API",
     "VERSION": "1",
     "SERVE_INCLUDE_SCHEMA": False,
