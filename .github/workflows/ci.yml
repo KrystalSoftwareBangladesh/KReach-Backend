@@ -22,6 +22,12 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U kreach" --health-interval 5s
           --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s
+          --health-timeout 5s --health-retries 10
     env:
       SECRET_KEY: ci-only-key-that-is-long-enough-for-hs256-signing
       DB_PASSWORD: kreach
@@ -36,3 +42,12 @@ jobs:
       - run: python manage.py makemigrations --check --dry-run
       - run: python manage.py spectacular --validate --fail-on-warn --file /dev/null
       - run: python manage.py test
+      - name: Celery worker starts
+        run: |
+          celery -A KReachBackend worker -Q kreach-default -l info > worker.log 2>&1 &
+          for attempt in $(seq 30); do
+            grep -q " ready\." worker.log && exit 0
+            sleep 1
+          done
+          cat worker.log
+          exit 1
