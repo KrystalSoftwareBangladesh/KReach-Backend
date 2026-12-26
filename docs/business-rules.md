@@ -70,7 +70,13 @@
 - A missing name becomes "Customer".
 - Email HTML is sanitised when saved. Values filled into it are escaped.
 - The subject is a single line.
+- Styles that could load or run something are refused. Placeholders cannot be
+  used in links or styles.
+- An SMS has at most 1,600 characters.
 - Every marketing email carries an unsubscribe link.
+- Opening the link changes nothing; the person confirms. A mail program's
+  one-click button unsubscribes directly. Links never expire.
+- A mail server on a private address is refused.
 
 ## Campaigns
 
@@ -87,6 +93,11 @@
 - Times are entered and shown in the brand's timezone. A warning is returned
   when the chosen time falls in quiet hours.
 - A scheduled campaign that fails to start does not block other campaigns.
+- "Send now" is a campaign scheduled for now; the scheduler starts it.
+- A campaign keeps its own copy of the content.
+- Changing a scheduled campaign needs a Sender. Only drafts can be deleted.
+- A sender or list used by an unfinished campaign cannot be deleted.
+- A campaign of a deactivated brand waits.
 
 ## Messages
 

@@ -47,6 +47,10 @@ class ContactListViewSet(
         serializer.save(updated_by=self.request.user)
 
     def perform_destroy(self, instance):
+        if instance.campaigns.filter(
+                status__in=("draft", "scheduled", "sending")).exists():
+            raise ValidationError({"non_field_errors": [
+                "An unfinished campaign uses this list."]})
         instance.soft_delete()
 
     def _contacts(self, request):
