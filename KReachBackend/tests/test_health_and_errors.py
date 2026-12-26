@@ -11,8 +11,8 @@ class HealthTests(TestCase):
 
     def test_database_down(self):
         with mock.patch(
-                "core.health.connection.cursor", side_effect=OSError), \
-                self.assertLogs("core.health", "ERROR"):
+                "KReachBackend.health.connection.cursor", side_effect=OSError), \
+                self.assertLogs("KReachBackend.health", "ERROR"):
             response = self.client.get("/health/")
         self.assertEqual(response.status_code, 503)
 
@@ -33,7 +33,8 @@ class ErrorShapeTests(TestCase):
         with mock.patch(
                 "account_api.services.auth.authenticate",
                 side_effect=RuntimeError("secret detail")), \
-                self.assertLogs("core.exceptions", "ERROR"):
+                self.assertLogs(
+                    "KReachBackend.core.exceptions", "ERROR"):
             response = self.client.post(
                 "/api/v1/auth/login/",
                 {"email": "a@b.test", "password": "x"},
