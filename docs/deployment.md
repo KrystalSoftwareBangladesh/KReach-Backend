@@ -23,6 +23,7 @@ the live server.
 |---|---|
 | `SECRET_KEY` | A new long random value, not copied from a developer machine |
 | `DEBUG` | `false` (also hides the API docs) |
+| `FIELD_ENCRYPTION_KEY` | A new key (command in `.env.example`) |
 | `ALLOWED_HOSTS` | The API's host name |
 | `FRONTEND_ORIGINS` | The web app's address, with `https://` |
 | `DB_*` | The database and user above |
@@ -30,6 +31,10 @@ the live server.
 | `REDIS_CACHE_URL`, `CELERY_BROKER_URL` | Redis numbers nothing else uses |
 
 Restrict the file to the user running the app: `chmod 600 .env`.
+
+**Back up `FIELD_ENCRYPTION_KEY` separately from the database.** Without it
+saved SMS and email passwords cannot be read. To replace it, put the new key
+first and keep the old one after a comma until every password is saved again.
 
 ## HTTPS and addresses
 

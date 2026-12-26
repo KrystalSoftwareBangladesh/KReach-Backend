@@ -1,7 +1,7 @@
 # Architecture
 
-Planned design; `KReachBackend/` and `account_api/` exist, the other apps
-arrive with their phases. Update it in the same PR as any change.
+Planned design; `KReachBackend/`, `account_api/` and `brand_api/` exist, the
+other apps arrive with their phases. Update it in the same PR as any change.
 
 ## Layout
 
@@ -29,7 +29,9 @@ Inside an app: `models/`, `serializers/`, `services/`, `views/v1/`, `urls/`,
 
 - Base path `/api/v1/`. Each app's routes are added in
   `KReachBackend/all_urls.py`.
-- Brand-owned resources: `/api/v1/brands/{brand_id}/...`.
+- Brand-owned resources: `/api/v1/brands/{brand_id}/...`, built on
+  `KReachBackend/core/brand_scope.py`. Each action declares the lowest role;
+  an undeclared action is refused.
 - A non-member receives 404, not 403, so brand ids are not confirmed.
 - Lists are paginated. Errors use one shape:
   `{"success": false, "message": "...", "errors": {"field": ["..."]}}`.
@@ -81,6 +83,11 @@ development and tests never send anything real.
 
 ## Security
 
-- Provider credentials encrypted with a key from the environment.
+- Provider credentials encrypted with a key from the environment
+  (`core/encryption.py`). Provider settings are described in
+  `brand_api/providers.py`.
+- The SMS gateway address is a server setting (phase 5), never a brand's.
+- An SMTP server is chosen by a brand admin, so sending (phase 7) must refuse
+  private and local network addresses.
 - Email HTML sanitised on the server against an allow-list.
 - Unsubscribe tokens are signed and name the brand, channel and address.

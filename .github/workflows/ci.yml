@@ -30,6 +30,8 @@ jobs:
           --health-timeout 5s --health-retries 10
     env:
       SECRET_KEY: ci-only-key-that-is-long-enough-for-hs256-signing
+      # Throwaway key for CI only
+      FIELD_ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
       DB_PASSWORD: kreach
     steps:
       - uses: actions/checkout@v4

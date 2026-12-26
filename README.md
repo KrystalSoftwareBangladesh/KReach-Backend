@@ -36,7 +36,7 @@ Python 3.12, PostgreSQL 16 or newer, Redis 7.
    python3 -m venv env
    source env/bin/activate
    pip install -r requirements.txt
-   cp .env.example .env   # then set SECRET_KEY and DB_PASSWORD
+   cp .env.example .env   # set SECRET_KEY, FIELD_ENCRYPTION_KEY, DB_PASSWORD
    ```
 
 3. Create the tables and your account, then start the API:

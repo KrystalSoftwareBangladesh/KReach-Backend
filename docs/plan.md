@@ -110,8 +110,6 @@ link and open tracking, more providers.
 
 | Question | Working assumption | Needed by |
 |---|---|---|
-| Who creates brands and users? | Superuser only | 2 |
-| Member roles | Admin, Sender, Editor, Viewer | 2 |
 | Does unsubscribing from one brand affect others? | No | 3 |
 | Public SMS opt-out in the first version? | No; staff add numbers | 5 |
 | Which domain hosts the unsubscribe page? | The KReach web app | 7 |
