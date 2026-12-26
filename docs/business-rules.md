@@ -6,6 +6,21 @@
 - Viewer reads. Editor also manages contacts, lists, templates and drafts.
   Sender also sends, schedules, cancels and test-sends. Admin also manages
   members and sender settings. A superuser creates brands and users.
+- A superuser acts as Admin of every brand without being a member. Accounts are
+  created in the Django admin.
+- Admins add members who already have an account, by email. A brand keeps at
+  least one Admin through the API.
+- Brands are deactivated, never deleted. An inactive brand is hidden from its
+  members.
+
+## Sender accounts
+
+- Members see name, channel and provider. Only Admins see settings or change
+  them.
+- Passwords and keys are encrypted and never returned. Leaving one empty keeps
+  the saved value.
+- Changing an SMTP server, port, security or username needs the password again,
+  so a saved password cannot be redirected.
 
 ## Brand accent colour
 
