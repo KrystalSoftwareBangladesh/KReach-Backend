@@ -78,6 +78,14 @@
   one-click button unsubscribes directly. Links never expire.
 - A mail server on a private address is refused.
 
+## Summaries
+
+- Periods are today, 7 days (default), 30 days and all, in the brand's
+  timezone. Campaign, contact and do-not-message counts are current totals.
+- Failure rate is failed / (sent + failed), and empty until one finishes.
+- A campaign is stalled when the scheduler is over five minutes late, or its
+  queued messages are not being picked up.
+
 ## Campaigns
 
 - Status: `DRAFT` → `SCHEDULED` → `SENDING` → `COMPLETED`, or `CANCELLED`.
