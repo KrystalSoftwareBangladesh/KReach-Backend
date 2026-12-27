@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "account_api",
     "brand_api",
     "contact_api",
+    "template_api",
 ]
 
 MIDDLEWARE = [

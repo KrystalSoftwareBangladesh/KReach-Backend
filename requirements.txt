@@ -3,7 +3,9 @@ asgiref==3.14.0
 attrs==26.1.0
 billiard==4.3.2
 celery==5.7.0
+certifi==2026.11.20
 cffi==2.1.1
+charset-normalizer==3.5.3
 click==8.5.1
 click-didyoumean==0.3.1
 click-plugins==1.1.1.2
@@ -19,11 +21,13 @@ drf-spectacular==0.30.0
 et_xmlfile==2.0.0
 flake8==7.5.0
 gunicorn==27.0.1
+idna==3.22
 inflection==0.6.1
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
 kombu==5.7.0
 mccabe==0.7.0
+nh3==0.3.8
 openpyxl==3.1.5
 packaging==26.4
 phonenumbers==9.0.46
@@ -39,11 +43,13 @@ python-dotenv==1.2.4
 PyYAML==6.0.5
 redis==8.2.1
 referencing==0.37.0
+requests==2.34.2
 rpds-py==2026.12.2
 six==1.17.0
 sqlparse==0.6.1
 typing_extensions==4.16.0
 tzlocal==5.4.5
 uritemplate==4.2.0
+urllib3==2.8.1
 vine==5.1.0
 wcwidth==0.9.6
