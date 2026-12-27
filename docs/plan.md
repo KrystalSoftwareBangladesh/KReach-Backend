@@ -96,10 +96,11 @@ messages already queued.
 **Done when:** existing opt-outs are in the suppression list before the first
 real campaign.
 
-## Phase 10: store sync API
+## Phase 10: contact sync from other platforms
 
-- Per-brand API keys, idempotent contact upsert, consent and opt-out sync.
-- Designed in its own issue; changes in the sending stores are planned there.
+- Signed webhooks per brand: contact upsert, consent and opt-out.
+- Designed in [webhook-sync.md](webhook-sync.md); changes in the sending stores
+  are planned in their own repositories.
 
 ## Later, not scheduled
 
