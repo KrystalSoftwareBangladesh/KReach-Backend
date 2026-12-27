@@ -90,6 +90,11 @@
 - Times are entered and shown in the brand's timezone. A warning is returned
   when the chosen time falls in quiet hours.
 - A scheduled campaign that fails to start does not block other campaigns.
+- "Send now" is a campaign scheduled for now; the scheduler starts it.
+- A campaign keeps its own copy of the content.
+- Changing a scheduled campaign needs a Sender. Only drafts can be deleted.
+- A sender or list used by an unfinished campaign cannot be deleted.
+- A campaign of a deactivated brand waits.
 
 ## Messages
 

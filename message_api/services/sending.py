@@ -64,7 +64,7 @@ def _over_limit(sender):
 
 def block_reason(message):
     """(status, reason) if the message must not go out now, else None."""
-    campaign = getattr(message, "campaign", None)
+    campaign = message.campaign
     if campaign and campaign.status != "sending":
         return Status.CANCELLED, "campaign_cancelled"
     if not message.brand.is_active or message.sender.deleted_at:
@@ -85,7 +85,7 @@ def process(message_id):
     now = timezone.now()
     due = Q(next_attempt_at__isnull=True) | Q(next_attempt_at__lte=now)
     waiting = Message.objects.filter(due, pk=message_id, status=Status.QUEUED)
-    message = waiting.select_related("brand", "sender").first()
+    message = waiting.select_related("brand", "sender", "campaign").first()
     if message is None:
         return
     if _over_limit(message.sender):
@@ -99,7 +99,7 @@ def process(message_id):
 
     try:
         message = Message.objects.select_related(
-            "brand", "sender").get(pk=message_id)
+            "brand", "sender", "campaign").get(pk=message_id)
         blocked = block_reason(message)
         if blocked:
             _finish(message_id, status=blocked[0], skip_reason=blocked[1])
@@ -128,6 +128,11 @@ def process(message_id):
 def _failed(message, error):
     attempts = message.attempts + 1
     detail = str(error)[:500]
+    if message.campaign and Message.objects.filter(
+            pk=message.pk, campaign__status="cancelled").exists():
+        _finish(message.pk, status=Status.CANCELLED, attempts=attempts,
+                skip_reason="campaign_cancelled", error=detail)
+        return
     if not error.retry_safe or attempts >= MAX_ATTEMPTS:
         _finish(message.pk, status=Status.FAILED, attempts=attempts,
                 error=detail)

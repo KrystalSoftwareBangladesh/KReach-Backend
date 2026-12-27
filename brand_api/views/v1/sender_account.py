@@ -1,5 +1,6 @@
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, status
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -63,7 +64,12 @@ class SenderAccountViewSet(
 
     @extend_schema(responses={204: None})
     def destroy(self, request, **kwargs):
-        self.get_object().soft_delete()
+        sender = self.get_object()
+        if sender.campaigns.filter(
+                status__in=("draft", "scheduled", "sending")).exists():
+            raise ValidationError({"non_field_errors": [
+                "An unfinished campaign uses this sender."]})
+        sender.soft_delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

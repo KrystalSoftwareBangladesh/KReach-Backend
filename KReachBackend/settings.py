@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     "contact_api",
     "template_api",
     "message_api",
+    "campaign_api",
 ]
 
 MIDDLEWARE = [
@@ -123,6 +124,8 @@ CELERY_BROKER_CONNECTION_TIMEOUT = 3
 CELERY_BEAT_SCHEDULE = {
     "recover-messages": {
         "task": "message_api.recover_messages", "schedule": 60.0},
+    "dispatch-campaigns": {
+        "task": "campaign_api.dispatch_campaigns", "schedule": 10.0},
 }
 if TESTING:
     # Tests never reach a real broker, where a worker might act on them.
@@ -195,6 +198,8 @@ SIMPLE_JWT = {
 
 SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
+        "MessageStatusEnum": "message_api.models.Message.Status",
+        "CampaignStatusEnum": "campaign_api.models.Campaign.Status",
         "ChannelEnum": "brand_api.models.Channel",
         "ContactStatusEnum": "contact_api.services.status.STATUSES",
     },

@@ -22,7 +22,8 @@ from message_api.services.testing import send_test
 class MessageViewSet(
         mixins.ListModelMixin, mixins.RetrieveModelMixin,
         BrandScopedViewSet):
-    queryset = Message.objects.select_related("brand", "sender")
+    queryset = Message.objects.select_related(
+        "brand", "sender", "campaign")
     serializer_class = MessageSerializer
     required_roles = {
         "list": Role.VIEWER,
@@ -47,6 +48,8 @@ class MessageViewSet(
             if set(wanted) - set(Message.Status.values):
                 raise ValidationError({"status": ["Unknown status."]})
             queryset = queryset.filter(status__in=wanted)
+        if params.get("campaign", "").isdigit():
+            queryset = queryset.filter(campaign=params["campaign"])
         search = params.get("search", "").strip()
         if search:
             queryset = queryset.filter(address__icontains=search)
@@ -59,6 +62,7 @@ class MessageViewSet(
         OpenApiParameter("channel", str, enum=Channel.values),
         OpenApiParameter("status", str, description="Comma separated."),
         OpenApiParameter("search", str),
+        OpenApiParameter("campaign", int),
         OpenApiParameter("period", str, enum=PERIODS)])
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
