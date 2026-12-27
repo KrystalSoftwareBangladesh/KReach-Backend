@@ -60,7 +60,7 @@ Nothing is sent without a worker and the scheduler, each in its own
 terminal:
 
 ```bash
-celery -A KReachBackend worker -l info -Q kreach-default,kreach-sms
+celery -A KReachBackend worker -l info -Q kreach-default,kreach-send
 celery -A KReachBackend beat -l info
 ```
 

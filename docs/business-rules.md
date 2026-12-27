@@ -74,6 +74,9 @@
   used in links or styles.
 - An SMS has at most 1,600 characters.
 - Every marketing email carries an unsubscribe link.
+- Opening the link changes nothing; the person confirms. A mail program's
+  one-click button unsubscribes directly. Links never expire.
+- A mail server on a private address is refused.
 
 ## Campaigns
 

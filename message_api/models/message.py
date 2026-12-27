@@ -37,6 +37,8 @@ class Message(TimeStampedModel, UserStampedModel):
     subject = models.CharField(max_length=200, blank=True)
     body = models.TextField(blank=True)
     masked = models.BooleanField(default=True)
+    # In an email's unsubscribe link. Random, so it never expires.
+    token = models.CharField(max_length=40, blank=True, editable=False)
     is_test = models.BooleanField(default=False)
     status = models.CharField(
         max_length=10, choices=Status.choices, default=Status.QUEUED)
@@ -66,6 +68,9 @@ class Message(TimeStampedModel, UserStampedModel):
                 condition=models.Q(campaign__isnull=False)
                 & ~models.Q(address=""),
                 name="message_campaign_address_uniq"),
+            models.UniqueConstraint(
+                fields=["token"], condition=~models.Q(token=""),
+                name="message_token_uniq"),
         ]
 
     def __str__(self):

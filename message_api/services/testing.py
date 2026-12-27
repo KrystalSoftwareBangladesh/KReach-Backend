@@ -10,6 +10,7 @@ from KReachBackend.core.addresses import normalize_email, normalize_phone
 from message_api.models import Message
 from message_api.providers import sendable
 from message_api.services.sending import queue_on_commit
+from message_api.services.unsubscribe import missing_urls
 from template_api.services.content import clean_content
 
 
@@ -18,6 +19,10 @@ def check_sender(sender, masked=True):
     if not sendable(sender):
         raise ValidationError(
             {"sender_id": ["This sender cannot send yet."]})
+    if sender.channel == Channel.EMAIL and missing_urls():
+        raise ValidationError({"sender_id": [
+            "Email needs " + " and ".join(missing_urls())
+            + " set on the server."]})
     if sender.provider == "songbird":
         key = "masked_sender_id" if masked else "non_masked_sender_id"
         if not sender.config.get(key):
