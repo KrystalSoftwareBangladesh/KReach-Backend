@@ -1,0 +1,15 @@
+[Unit]
+Description=KReach API
+After=network.target postgresql.service redis-server.service
+
+[Service]
+User=kreach
+Group=kreach
+WorkingDirectory=/srv/kreach/backend
+ExecStart=/srv/kreach/backend/env/bin/gunicorn KReachBackend.wsgi \
+    --bind 127.0.0.1:8000 --workers 3 --timeout 120
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

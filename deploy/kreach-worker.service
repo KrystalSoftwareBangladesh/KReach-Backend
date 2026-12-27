@@ -1,0 +1,19 @@
+[Unit]
+Description=KReach worker (sends messages)
+After=network.target postgresql.service redis-server.service
+
+[Service]
+User=kreach
+Group=kreach
+WorkingDirectory=/srv/kreach/backend
+ExecStart=/srv/kreach/backend/env/bin/celery -A KReachBackend worker \
+    -Q kreach-default,kreach-send --concurrency 4 -l info
+Restart=always
+RestartSec=5
+# Stopping lets sends in progress finish (a task may take 90 seconds).
+# Only the main process is asked to stop; it waits for its children.
+KillMode=mixed
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,16 @@
+[Unit]
+Description=KReach scheduler (run exactly one)
+After=network.target redis-server.service
+
+[Service]
+User=kreach
+Group=kreach
+WorkingDirectory=/srv/kreach/backend
+StateDirectory=kreach-beat
+ExecStart=/srv/kreach/backend/env/bin/celery -A KReachBackend beat \
+    -l info --schedule /var/lib/kreach-beat/schedule
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
